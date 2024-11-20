@@ -190,7 +190,8 @@ This document provides a detailed overview of the database schema for managing s
 
 **Columns:**
 - `id`: Unique identifier for the tag (Primary Key, Not Null).
-- `tag`: Text of the tag (Not Null).
+- `tag`: Foundry journal tag @JournalEntry[foundry_name]{alias} (Not Null).
+- `tag_type`: location, character, faction, item, ... (Not Null, Default location) .
 
 ---
 
