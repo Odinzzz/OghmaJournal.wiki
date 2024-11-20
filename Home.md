@@ -164,8 +164,8 @@ This documentation explains how to use the provided API for managing sessions, s
   ```json
   {
     "exist": false,
-    "name": "Location A",
-    "foundry_tag": "landmark"
+    "name": "Dynnegal",
+    "foundry_tag": "@JournalEntry[Dynnegal]{Dynnegal}" # Foundry vtt ready journal tag
   }
   ```
 
