@@ -160,22 +160,22 @@ This documentation explains how to use the provided API for managing sessions, s
 **Request Body:**
 ```json
 {
-    'name': 'Othran StrongWill' # Not Null, must be foundry_name Case sensitive
+    'name': 'Othran StrongWill' // Not Null, must be foundry_name Case sensitive
     'classe': 'paladin'
     'char_type': 'player'
-    'tag': '@JornalEntry[Othran StrongWill]{Othran} # Not Null, must be @JournalEntry[foundry_name]{alias}
+    'tag': '@JornalEntry[Othran StrongWill]{Othran} // Not Null, must be @JournalEntry[foundry_name]{alias}
 }
 ```
 
 **Response (Success):**
 ```json
 {
-        'id': 'character_id',
-        'name': 'name',
-        'classe': 'classe',
-        'char_type': 'char_type',
-        'tag': 'tag',
-        'tag_id': 'tag_id'
+        "id": "character_id",
+        "name": "name",
+        "classe": "classe",
+        "char_type": "char_type",
+        "tag": "tag",
+        "tag_id": "tag_id"
 }
 ```
 
