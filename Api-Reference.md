@@ -155,15 +155,15 @@ This documentation explains how to use the provided API for managing sessions, s
 **Endpoint:** `/db/new_character`  
 **Method:** `POST`
 
-**Description:** Creates a new character with a unique ID and also a Foundry_tag.
+**Description:** Creates a new `character` with a unique ID and also a `Foundry_tag`.
 
 **Request Body:**
 ```json
 {
-    'name': 'Othran StrongWill' // Not Null, must be foundry_name Case sensitive
-    'classe': 'paladin'
-    'char_type': 'player'
-    'tag': '@JornalEntry[Othran StrongWill]{Othran} // Not Null, must be @JournalEntry[foundry_name]{alias}
+    "name": "Othran StrongWill" # Not Null, must be foundry_name Case sensitive
+    "classe": "paladin"
+    "char_type": "player"
+    "tag": "@JournalEntry[Othran StrongWill]{Othran}" # Not Null, must be @JournalEntry[foundry_name]{alias}
 }
 ```
 
@@ -186,6 +186,37 @@ This documentation explains how to use the provided API for managing sessions, s
 ```
 
 ---
+### 8. **Create a character**
+**Endpoint:** `/db/new_tag`  
+**Method:** `POST`
+
+**Description:** Creates a new `Foundry_tag` with a unique ID default to `location`.
+
+**Request Body:**
+```json
+{
+    "tag": "@JournalEntry[Othran StrongWill]{Othran}" # Not Null, must be @JournalEntry[foundry_name]{alias}
+    "tag_type": "location, character, faction, item, ..."
+}
+```
+
+**Response (Success):**
+```json
+{
+        "id": "tag_id",
+        "tag": "tag",
+        "tag_type": "tag_type"
+}
+```
+
+**Response (Failure):**
+```json
+{
+  "error": "error message"
+```
+
+---
+
 ## **Key Modules and Functions**
 
 ### **1. `quill_processing`**
