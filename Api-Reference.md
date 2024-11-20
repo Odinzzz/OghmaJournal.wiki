@@ -151,7 +151,7 @@ This documentation explains how to use the provided API for managing sessions, s
 
 ---
 
-### 8. **Create a character**
+### 8. **Create a character in database**
 **Endpoint:** `/db/new_character`  
 **Method:** `POST`
 
@@ -186,7 +186,7 @@ This documentation explains how to use the provided API for managing sessions, s
 ```
 
 ---
-### 8. **Create a character**
+### 9. **Create a foundry_tag in database**
 **Endpoint:** `/db/new_tag`  
 **Method:** `POST`
 
