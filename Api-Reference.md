@@ -1,266 +1,435 @@
-# API Documentation for Session Management and Content Processing
+# API Documentation
 
-This documentation explains how to use the provided API for managing sessions, saving drafts, processing content, and handling database operations. The API is built with Flask, SQL, and several auxiliary modules.
-
----
-
-## **Endpoints**
-
-### 1. **Retrieve All Sessions**
-**Endpoint:** `/get_sessions`  
-**Method:** `POST`
-
-**Description:** Retrieves a list of all session IDs stored in the database.
-
-**Response:**
-```json
-{
-  "sessions": [
-    {"id": "20231119"},
-    {"id": "20231118"}
-  ]
-}
-```
+## Table of Contents
+- [Retrieve All Session IDs](#retrieve-all-session-ids)
+- [Retrieve Draft HTML](#retrieve-draft-html)
+- [Save Draft HTML Content](#save-draft-html-content)
+- [Create a New Session](#create-a-new-session)
+- [Edit Session](#edit-session)
+- [Process Draft](#process-draft)
+- [Tag Entry Description](#tag-entry-description)
+- [Correct String](#correct-string)
+- [Add Character to Database](#add-character-to-database)
+- [Add Tag to Database](#add-tag-to-database)
+- [Get Entries for Session](#get-entries-for-session)
+- [Update Entry Field](#update-entry-field)
+- [Delete Entry](#delete-entry)
 
 ---
 
-### 2. **Retrieve HTML Content for a Session**
-**Endpoint:** `/get_html`  
-**Method:** `POST`
+## Retrieve All Session IDs
 
-**Description:** Retrieves the HTML content for a specified session.
+### Endpoint
+**Method**: `POST`  
+**URL**: `/get_sessions`
 
-**Request Body:**
-```json
-{
-  "session_id": "20231119"
-}
-```
+### Description
+This endpoint retrieves all session IDs from the database, providing a list of available sessions.
 
-**Response:**
-```json
-{
-  "success": true,
-  "html_content": "<p>Draft content here</p>"
-}
-```
+### Parameters
+This endpoint does not require any path, query, or body parameters.
 
----
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully retrieved a list of session IDs.
+  - **Response Body**:
+    ```json
+    {
+      "sessions": [
+        {"id": 1},
+        {"id": 2}
+      ]
+    }
+    ```
 
-### 3. **Save Draft HTML**
-**Endpoint:** `/save_draft`  
-**Method:** `POST`
-
-**Description:** Updates the HTML content of a session draft.
-
-**Request Body:**
-```json
-{
-  "session_id": "20231119",
-  "html": "<p>Updated draft content</p>"
-}
-```
-
-**Response:**
-```json
-{
-  "success": "success"
-}
-```
+#### Error Responses
+- **Status Code**: `500` - Internal Server Error due to database querying issues.
 
 ---
 
-### 4. **Create a New Session**
-**Endpoint:** `/new_session`  
-**Method:** `POST`
+## Retrieve Draft HTML
 
-**Description:** Creates a new session with a unique session ID.
+### Endpoint
+**Method**: `POST`  
+**URL**: `/get_html`
 
-**Request Body:**
-```json
-{
-  "session_id": "20231119"
-}
-```
+### Description
+This endpoint retrieves the draft HTML content for a specified session ID.
 
-**Response (Success):**
-```json
-{
-  "content": "20231119"
-}
-```
+### Parameters
+#### Request Body Parameters
+- **`session_id`** *(string, required)*: The session ID for which to retrieve draft HTML.
 
-**Response (Failure):**
-```json
-{
-  "error": "session already exist"
-}
-```
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully retrieved the draft HTML.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "html_content": "<p>Sample HTML content</p>"
+    }
+    ```
 
----
-
-### 5. **Edit a Session**
-**Endpoint:** `/edit_session/<session_id>`  
-**Method:** `GET`
-
-**Description:** Loads the session data for editing. Redirects to the appropriate template based on the session state.
-
-**Parameters:**
-- `session_id` (string): The unique ID of the session.
-
-**Response:** Renders either:
-- `draft.html` for a draft state.
-- `edit_session.html` for an active editing state.
+#### Error Responses
+- **Status Code**: `400` - Missing `session_id` in the request.
+- **Status Code**: `404` - Session not found.
+- **Status Code**: `500` - Internal Server Error due to unexpected errors.
 
 ---
 
-### 6. **Process Draft Content**
-**Endpoint:** `/process_draft`  
-**Method:** `POST`
+## Save Draft HTML Content
 
-**Description:** Processes draft content, identifies locations, and updates the database.
+### Endpoint
+**Method**: `POST`  
+**URL**: `/save_draft`
 
-**Request Body:**
-```json
-{
-  "session_id": "20231119",
-  "html": "<p>Content with locations and events</p>"
-}
-```
+### Description
+Save draft HTML content associated with a specific session ID.
 
-**Processing Steps:**
-1. Validates `session_id` and `html` content.
-2. Identifies locations using `quill_processing`.
-3. Maps locations to database records or creates new entries using AI-based typo correction (`ai_check`).
-4. Updates session state to indicate processing completion.
+### Parameters
+#### Request Body Parameters
+- **`html`** *(string, required)*: The HTML content to save.
+- **`session_id`** *(string, required)*: The session ID associated with the draft.
 
-**Response:**
-```json
-{
-  "session": "20231119"
-}
-```
+### Responses
+#### Success Response
+- **Status Code**: `202` - HTML content successfully saved.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "html_content": "<p>Sample HTML content</p>"
+    }
+    ```
 
----
-
-### 7. **Home Page**
-**Endpoint:** `/`  
-**Method:** `GET`
-
-**Description:** Renders the home page layout.
+#### Error Responses
+- **Status Code**: `400` - Missing `html` or `session_id`.
+- **Status Code**: `500` - Database error when trying to save.
 
 ---
 
-### 8. **Create a character in database**
-**Endpoint:** `/db/new_character`  
-**Method:** `POST`
+## Create a New Session
 
-**Description:** Creates a new `character` with a unique ID and also a `Foundry_tag`.
+### Endpoint
+**Method**: `POST`  
+**URL**: `/new_session`
 
-**Request Body:**
-```json
-{
-    "name": "Othran StrongWill" # Not Null, must be foundry_name Case sensitive
-    "classe": "paladin"
-    "char_type": "player"
-    "tag": "@JournalEntry[Othran StrongWill]{Othran}" # Not Null, must be @JournalEntry[foundry_name]{alias}
-}
-```
+### Description
+Create a new session by providing a unique session ID in `yyyymmdd` format.
 
-**Response (Success):**
-```json
-{
-        "id": "character_id",
-        "name": "name",
-        "classe": "classe",
-        "char_type": "char_type",
-        "tag": "tag",
-        "tag_id": "tag_id"
-}
-```
+### Parameters
+#### Request Body Parameters
+- **`session_id`** *(string, required)*: The session ID to create.
 
-**Response (Failure):**
-```json
-{
-  "error": "error message"
-```
+### Responses
+#### Success Response
+- **Status Code**: `201` - Session successfully created.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "content": "20230101"
+    }
+    ```
 
----
-### 9. **Create a foundry_tag in database**
-**Endpoint:** `/db/new_tag`  
-**Method:** `POST`
-
-**Description:** Creates a new `Foundry_tag` with a unique ID default to `location`.
-
-**Request Body:**
-```json
-{
-    "tag": "@JournalEntry[Othran StrongWill]{Othran}" # Not Null, must be @JournalEntry[foundry_name]{alias}
-    "tag_type": "location, character, faction, item, ..."
-}
-```
-
-**Response (Success):**
-```json
-{
-        "id": "tag_id",
-        "tag": "tag",
-        "tag_type": "tag_type"
-}
-```
-
-**Response (Failure):**
-```json
-{
-  "error": "error message"
-```
+#### Error Responses
+- **Status Code**: `400` - Improper session ID format or session ID already exists.
+- **Status Code**: `400` - Invalid length for the session ID.
 
 ---
 
-## **Key Modules and Functions**
+## Edit Session
 
-### **1. `quill_processing`**
-- Processes the HTML content into structured data for database storage.
-- Example Output: A nested list of locations and events.
+### Endpoint
+**Method**: `GET`  
+**URL**: `/edit_session/<session_id>`
 
-### **2. `ai_check`**
-- Performs typo correction and location validation using AI.
-- Example Input: `{"name": "Locatioon A"}`
-- Example Output:
-  ```json
-  {
-    "exist": false,
-    "name": "Dynnegal",
-    "foundry_tag": "@JournalEntry[Dynnegal]{Dynnegal}" # Foundry vtt ready journal tag
-  }
-  ```
+### Description
+Retrieve session details to edit based on session ID. Renders appropriate HTML based on session state.
+
+### Parameters
+#### Path Parameters
+- **`session_id`** *(string)*: The session ID to retrieve and edit.
+
+### Responses
+#### Success Responses
+- **Status Code**: `200` - Renders the draft or edit session HTML page.
+  - **Response**: HTML content.
+
+#### Error Responses
+- **Status Code**: `400` - Record not found.
+
+---
+
+## Process Draft
+
+### Endpoint
+**Method**: `POST`  
+**URL**: `/process_draft`
+
+### Description
+Processes and saves draft content by checking and inserting locations and entries into the database.
+
+### Parameters
+#### Request Body Parameters
+- **`session_id`** *(string, required)*: The session ID to associate with the draft.
+- **`html`** *(string, required)*: The draft content to process.
+
+### Responses
+#### Success Response
+- **Status Code**: `201` - Successfully processed and stored draft content.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "session": "20230101"
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - Missing or incorrect parameters.
+- **Status Code**: `500` - Processing error or unknown AI error.
 
 ---
 
-## **Error Handling**
+## Tag Entry Description
 
-### **General Structure:**
-Errors return JSON with `error` key and a description:
-```json
-{
-  "error": "Descriptive error message"
-}
-```
+### Endpoint
+**Method**: `PATCH`  
+**URL**: `/tool/ai/tag_description/<entry_id>`
 
-### **Common Errors:**
-1. **400 Bad Request:**
-   - Missing `session_id` or `html` in `/process_draft`.
-   - Example:
-     ```json
-     {
-       "error": "Bad request: content or session_id cannot be null"
-     }
-     ```
+### Description
+Adds AI-generated tags to a specific entry's description.
 
-2. **404 Record Not Found:**
-   - When a session or location doesn't exist.
+### Parameters
+#### Path Parameters
+- **`entry_id`** *(string)*: The unique identifier for the entry.
 
-3. **500 Internal Server Error:**
-   - Issues with database operations or external services.
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully tagged the entry description.
+  - **Response Body**:
+    ```json
+    {
+      "success": True
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - No entry found with the provided ID.
+- **Status Code**: `500` - AI processing error.
 
 ---
+
+## Correct String
+
+### Endpoint
+**Method**: `POST`  
+**URL**: `/tool/ai/correct_string`
+
+### Description
+Corrects and validates a given string through AI processing.
+
+### Parameters
+#### Request Body Parameters
+- **`string`** *(string, required)*: The string to be corrected.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully corrected the string.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "content": "Corrected string content"
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - No string provided for correction.
+- **Status Code**: `500` - Error during string correction.
+
+---
+
+## Add Character to Database
+
+### Endpoint
+**Method**: `POST`  
+**URL**: `/db/add_character`
+
+### Description
+Adds a fictional character entry to the database with relevant details.
+
+### Parameters
+#### Request Body Parameters
+- **`name`** *(string, required)*: Character's name.
+- **`classe`** *(string, optional)*: Character's class.
+- **`type`** *(string, optional)*: Character's type.
+- **`tag`** *(string, required)*: Tag identifier in format `@JournalEntry[foundry_name]{alias}`.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully added character to the database.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "id": "character_uuid",
+      "name": "Character Name",
+      "classe": "",
+      "char_type": "",
+      "tag": "Tag",
+      "tag_id": "tag_uuid"
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - Missing or invalid tag format or name.
+- **Status Code**: `500` - Database error during insertion.
+
+---
+
+## Add Tag to Database
+
+### Endpoint
+**Method**: `POST`  
+**URL**: `/db/add_tag`
+
+### Description
+Add a new tag to the database, ensuring it adheres to the required format and uniqueness.
+
+### Parameters
+#### Request Body Parameters
+- **`tag`** *(string, required)*: The tag to be added.
+- **`tag_type`** *(string, required)*: The type of tag being added.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Tag successfully created and stored in the database.
+  - **Response Body**:
+    ```json
+    {
+      "id": "tag_uuid",
+      "tag": "@JournalEntry[Example]{Alias}",
+      "tag_type": "character"
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - Tag format is invalid or the tag already exists.
+- **Status Code**: `400` - Missing tag or tag type.
+
+---
+
+## Get Entries for Session
+
+### Endpoint
+**Method**: `GET`  
+**URL**: `/get_entries/<int:session_id>`
+
+### Description
+Retrieve session entries, including locations and associated data, for a specified session ID.
+
+### Parameters
+#### Path Parameters
+- **`session_id`** *(integer)*: The session ID to retrieve entries for.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Successfully retrieved session entries.
+ 
+  - **Response Body**:
+    ```json
+    {
+      "session_id": 12345678,
+      "session_title": "Session Title",
+      "locations": {
+        "1": {
+          "location_name": "Location Name",
+          "entries": [
+            {
+              "entry_id": "entry_uuid",
+              "entry_index": 0,
+              "entry_title": "Entry Title",
+              "entry_description": "Description of the entry",
+              "entry_tagged": "Tagged description"
+            }
+          ]
+        }
+      }
+    }
+    ```
+
+### Error Responses
+- **Status Code**: `500` - Internal Server Error due to database querying issues.
+- **Status Code**: `404` - The specified session ID does not exist.
+
+---
+
+## Update Entry Field
+
+### Endpoint
+**Method**: `POST`  
+**URL**: `/db/update_entry/<field>/`
+
+### Description
+Updates a specific field of an entry in the database.
+
+### Parameters
+#### Path Parameters
+- **`field`** *(string)*: The name of the field to update.
+
+#### Request Body Parameters
+- **`new_value`** *(string, required)*: The new value to assign to the field.
+- **`entry_id`** *(string, required)*: The unique identifier for the entry to update.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Entry field successfully updated.
+  - **Response Body**:
+    ```json
+    {
+      "success": True,
+      "content": "Updated value",
+      "field": "field_name"
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `500` - Internal Server Error during the update operation.
+
+---
+
+## Delete Entry
+
+### Endpoint
+**Method**: `DELETE`  
+**URL**: `/db/delete_entry/<entry_id>`
+
+### Description
+Deletes an entry from the database using the specified entry ID.
+
+### Parameters
+#### Path Parameters
+- **`entry_id`** *(string)*: The unique identifier for the entry to be deleted.
+
+### Responses
+#### Success Response
+- **Status Code**: `200` - Entry successfully deleted.
+  - **Response Body**:
+    ```json
+    {
+      "success": True
+    }
+    ```
+
+#### Error Responses
+- **Status Code**: `400` - Deletion failed, possibly due to the entry not existing.
+  - **Response Body**:
+    ```json
+    {
+      "success": False,
+      "error": "Deletion failed"
+    }
+    ```
